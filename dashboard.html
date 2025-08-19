@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solapur Municipal Corporation - Complaints Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+Devanagari:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=50&h=50&fit=crop&crop=center" alt="SMC Logo" class="logo">
+                    <div class="header-text">
+                        <h1 id="header-title">Solapur Municipal Corporation</h1>
+                        <p id="header-subtitle">Complaints Dashboard</p>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <div class="live-clock" id="live-clock"></div>
+                    <button class="lang-toggle" id="lang-toggle">
+                        <i class="fas fa-language"></i>
+                        <span id="lang-text">मराठी</span>
+                    </button>
+                    <button class="refresh-btn" id="refresh-btn">
+                        <i class="fas fa-sync-alt"></i>
+                        <span id="refresh-text">Refresh</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <ul class="nav-links">
+                <li><a href="#dashboard" class="nav-link active" data-page="dashboard" id="nav-dashboard">Dashboard</a></li>
+                <li><a href="#reports" class="nav-link" data-page="reports" id="nav-reports">Reports</a></li>
+                <li><a href="#analytics" class="nav-link" data-page="analytics" id="nav-analytics">Analytics</a></li>
+                <li><a href="#map" class="nav-link" data-page="map" id="nav-map">Map View</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active">
+                <!-- Filters Section -->
+                <section class="filters-section">
+                    <h2 id="filters-title">Filters</h2>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label for="complaint-type" id="label-complaint-type">Complaint Type</label>
+                            <select id="complaint-type" class="filter-select">
+                                <option value="">All Types</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="zone" id="label-zone">Zone</label>
+                            <select id="zone" class="filter-select">
+                                <option value="">All Zones</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="prabhag" id="label-prabhag">Prabhag</label>
+                            <select id="prabhag" class="filter-select">
+                                <option value="">All Prabhags</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="area" id="label-area">Area</label>
+                            <select id="area" class="filter-select">
+                                <option value="">All Areas</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Summary Cards -->
+                <section class="summary-section">
+                    <div class="summary-cards">
+                        <div class="summary-card total">
+                            <div class="card-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3 id="total-count">0</h3>
+                                <p id="total-label">Total Complaints</p>
+                            </div>
+                        </div>
+                        <div class="summary-card resolved">
+                            <div class="card-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3 id="resolved-count">0</h3>
+                                <p id="resolved-label">Resolved</p>
+                            </div>
+                        </div>
+                        <div class="summary-card pending">
+                            <div class="card-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3 id="pending-count">0</h3>
+                                <p id="pending-label">Pending</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Section -->
+                <section class="charts-section">
+                    <div class="charts-grid">
+                        <div class="chart-container">
+                            <h3 id="pie-chart-title">Complaints by Category</h3>
+                            <canvas id="pie-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h3 id="bar-chart-title">Zone-wise Complaints</h3>
+                            <canvas id="bar-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Table Section -->
+                <section class="table-section">
+                    <div class="table-header">
+                        <h2 id="table-title">Complaints List</h2>
+                        <div class="table-controls">
+                            <span id="showing-text">Showing</span>
+                            <span id="entries-info">1-10 of 0</span>
+                            <span id="entries-text">entries</span>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="complaints-table" id="complaints-table">
+                            <thead>
+                                <tr>
+                                    <th id="th-id">ID</th>
+                                    <th id="th-date">Date</th>
+                                    <th id="th-type">Type</th>
+                                    <th id="th-zone">Zone</th>
+                                    <th id="th-prabhag">Prabhag</th>
+                                    <th id="th-area">Area</th>
+                                    <th id="th-status">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="pagination">
+                        <!-- Dynamic pagination controls -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports-page" class="page">
+                <section class="reports-section">
+                    <h2 id="reports-title">Reports</h2>
+                    
+                    <!-- Date Range Filter -->
+                    <div class="date-range-filter">
+                        <div class="filter-group">
+                            <label for="start-date">Start Date</label>
+                            <input type="date" id="start-date" class="date-input">
+                        </div>
+                        <div class="filter-group">
+                            <label for="end-date">End Date</label>
+                            <input type="date" id="end-date" class="date-input">
+                        </div>
+                        <button id="generate-report-btn" class="generate-report-btn">
+                            <i class="fas fa-chart-bar"></i>
+                            Generate Report
+                        </button>
+                    </div>
+
+                    <!-- Monthly Report Cards -->
+                    <div class="monthly-reports">
+                        <div class="report-card">
+                            <h3>This Month</h3>
+                            <div class="report-stats">
+                                <div class="stat-item">
+                                    <span class="stat-value" id="month-total">0</span>
+                                    <span class="stat-label">Total</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value" id="month-resolved">0</span>
+                                    <span class="stat-label">Resolved</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value" id="month-pending">0</span>
+                                    <span class="stat-label">Pending</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="report-card">
+                            <h3>Last Month</h3>
+                            <div class="report-stats">
+                                <div class="stat-item">
+                                    <span class="stat-value" id="last-month-total">0</span>
+                                    <span class="stat-label">Total</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value" id="last-month-resolved">0</span>
+                                    <span class="stat-label">Resolved</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value" id="last-month-pending">0</span>
+                                    <span class="stat-label">Pending</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Report Table -->
+                    <div class="detailed-report-table">
+                        <h3>Detailed Report</h3>
+                        <div class="table-container">
+                            <table id="report-table" class="complaints-table">
+                                <thead>
+                                    <tr>
+                                        <th>Zone</th>
+                                        <th>Total</th>
+                                        <th>Resolved</th>
+                                        <th>Pending</th>
+                                        <th>In Progress</th>
+                                        <th>Resolution Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="report-table-body">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Analytics Page -->
+            <div id="analytics-page" class="page">
+                <section class="analytics-section">
+                    <h2 id="analytics-title">Analytics</h2>
+                    
+                    <!-- Key Metrics -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="metric-content">
+                                <h3 id="avg-resolution-time">0</h3>
+                                <p>Avg Resolution Time (Days)</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <div class="metric-content">
+                                <h3 id="resolution-rate">0%</h3>
+                                <p>Overall Resolution Rate</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div class="metric-content">
+                                <h3 id="top-performing-zone">-</h3>
+                                <p>Top Performing Zone</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="metric-content">
+                                <h3 id="most-common-type">-</h3>
+                                <p>Most Common Issue</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Charts -->
+                    <div class="analytics-charts">
+                        <div class="chart-container">
+                            <h3>Monthly Trend</h3>
+                            <canvas id="trend-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h3>Resolution Time Distribution</h3>
+                            <canvas id="resolution-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h3>Area-wise Performance</h3>
+                            <canvas id="performance-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h3>Status Distribution</h3>
+                            <canvas id="status-chart"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Map View Page -->
+            <div id="map-page" class="page">
+                <section class="map-section">
+                    <h2 id="map-title">Complaint Locations</h2>
+                    
+                    <!-- Map Controls -->
+                    <div class="map-controls">
+                        <div class="map-filters">
+                            <select id="map-status-filter" class="filter-select">
+                                <option value="">All Status</option>
+                                <option value="resolved">Resolved</option>
+                                <option value="pending">Pending</option>
+                                <option value="in-progress">In Progress</option>
+                            </select>
+                            <select id="map-type-filter" class="filter-select">
+                                <option value="">All Types</option>
+                            </select>
+                        </div>
+                        <div class="map-legend">
+                            <div class="legend-item">
+                                <div class="legend-marker resolved"></div>
+                                <span>Resolved</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-marker pending"></div>
+                                <span>Pending</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-marker in-progress"></div>
+                                <span>In Progress</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="map-container">
+                        <div id="google-map"></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="lang.js"></script>
+    <script src="complaints.js"></script>
+    <script src="dashboard.js"></script>
+    <!-- Load Google Maps API with callback -->
+    <script>
+        // Add error handling for Google Maps loading
+        window.gm_authFailure = function() {
+            console.error('Google Maps authentication failed');
+            if (window.dashboard) {
+                window.dashboard.showMapFallback();
+            }
+        };
+        
+        // Timeout fallback
+        setTimeout(() => {
+            if (typeof google === 'undefined') {
+                console.warn('Google Maps API failed to load within timeout');
+                if (window.dashboard) {
+                    window.dashboard.showMapFallback();
+                }
+            }
+        }, 10000);
+    </script>
+    <script async defer 
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBSKGbB8rpySk8KKNB9A-_w6-YFWLOMto0&libraries=places&callback=initMap"
+        onerror="console.error('Failed to load Google Maps API')">
+    </script>
+</body>
+</html>
